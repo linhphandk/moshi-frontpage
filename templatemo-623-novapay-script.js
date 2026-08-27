@@ -96,7 +96,7 @@ document.querySelectorAll('.silk-reveal,.silk-reveal-left,.silk-reveal-right').f
   revealObs.observe(el);
 });
 
-const API_BASE=window.NOSHI_API_URL||'http://localhost:3000';
+const API_BASE='https://test-api.nezia.app';
 
 function showToast(message){
   const toast=document.createElement('div');
@@ -116,14 +116,11 @@ function showToast(message){
   },3000);
 }
 
-async function submitWaitlist(email,btn,input){
+async function joinWaitlist(email){
   if(!email||!email.includes('@')){
-    input.style.borderColor='var(--red)';
-    setTimeout(()=>input.style.borderColor='',2000);
-    return;
+    showToast('Enter a valid email');
+    return false;
   }
-  btn.disabled=true;
-  btn.textContent='Joining...';
   try{
     const res=await fetch(API_BASE+'/api/waitlist',{
       method:'POST',
@@ -132,17 +129,31 @@ async function submitWaitlist(email,btn,input){
     });
     const data=await res.json();
     if(res.ok){
-      showToast(data.message||"You're on the list!");
-      input.value='';
+      posthog.capture('button_clicked',{email});
     }else{
-      showToast(data.message||'Something went wrong');
+      posthog.capture('button_clicked_failed',{email,error:data.message});
     }
+    showToast(data.message||(res.ok?"You're on the list!":'Something went wrong'));
+    return res.ok;
   }catch(e){
+    posthog.capture('button_clicked_failed',{email});
     showToast('Could not connect — try again later');
-  }finally{
-    btn.disabled=false;
-    btn.textContent='Join waitlist';
+    return false;
   }
+}
+
+async function submitWaitlist(email,btn,input){
+  if(!email||!email.includes('@')){
+    input.style.borderColor='var(--red)';
+    setTimeout(()=>input.style.borderColor='',2000);
+    return;
+  }
+  btn.disabled=true;
+  btn.textContent='Joining...';
+  const ok=await joinWaitlist(email);
+  if(ok)input.value='';
+  btn.disabled=false;
+  btn.textContent='Join waitlist';
 }
 
 document.querySelectorAll('.waitlist-wrap,.free-quote').forEach(group=>{
