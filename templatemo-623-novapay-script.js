@@ -42,12 +42,12 @@ mobileMenu.querySelectorAll('a').forEach(a=>{
 
 const faqs=[
   {q:'What is a media kit?',a:'A media kit is a one-page summary of your creator profile — your stats, audience demographics, niches, and content samples. Brands use it to decide if you\'re a fit for their campaigns. Nezia makes creating one effortless.'},
-  {q:'Is Nezia really free?',a:'Yes — always. Nezia is free for every creator, regardless of follower count. There are no hidden tiers, no "premium" subscriptions, and no credit card required. We\'ll introduce optional paid features later for power users, but the core product stays free.'},
-  {q:'How does it work?',a:'Connect your social accounts (or enter stats manually), tell us about your content and niches, and we generate a stunning media kit as a PDF and a live shareable page at nezia.app/@yourhandle. It takes about 2 minutes.'},
-  {q:'Who is Nezia for?',a:'Nezia is built for micro and mid-sized creators with 1K to 100K followers. If you\'ve ever been asked for a media kit by a brand and didn\'t have one — or spent hours making one in Canva — Nezia is for you.'},
-  {q:'What platforms do you support?',a:'You can connect Instagram, TikTok, and YouTube. If your platform isn\'t listed yet, you can still enter your follower count and engagement manually — raw stats speak louder than the platform name.'},
-  {q:'Can brands find me on Nezia?',a:'Not yet — our Phase 1 focuses on getting you set up with a beautiful media kit. In Phase 2, brands will be able to discover and reach out to creators directly on Nezia. Joining the waitlist now means you\'ll be first when that launches.'},
-  {q:'What info goes into the media kit?',a:'Your name, photo, bio, location, linked platforms with follower counts and engagement rates, niche tags, and up to 3 content samples. You control everything — nothing is public until you publish your profile.'},
+  {q:'Is Nezia really free?',a:'Yes. The media kit is free for every creator, and the current plan keeps it that way: when Nezia starts earning, it will be from brands posting listings on the Phase 2 board. No credit card, no creator tiers.'},
+  {q:'How does it work?',a:'Add your Instagram and TikTok handles and enter your stats, upload up to 5 content samples with links to the originals, and optionally set your rates in DKK. When you publish, your kit goes live at nezia.app/media-kit/yourhandle. It takes a few minutes.'},
+  {q:'Who is Nezia for?',a:'Nezia is built for nano and micro creators, roughly 1K to 100K followers. If you\'ve ever been asked for a media kit by a brand and didn\'t have one — or spent hours making one in Canva — Nezia is for you.'},
+  {q:'What platforms do you support?',a:'Instagram and TikTok. Each section holds your handle, a link to your profile, your follower count, and your engagement rate. The numbers are yours, entered by you; nothing to connect or authorize.'},
+  {q:'Can brands find me on Nezia?',a:'Not yet. Phase 1 is the media kit itself. In Phase 2, brands will post listings on Nezia that you can apply to. Joining the waitlist now means you\'ll hear first when that launches.'},
+  {q:'What info goes into the media kit?',a:'Your Instagram and TikTok sections (handle, link, followers, engagement rate), audience demographics, up to 5 content samples with links to the original posts, and an optional rate list in DKK. Nothing is public until you publish.'},
 ];
 const faqList=document.getElementById('faqList');
 faqs.forEach((f,i)=>{
@@ -129,14 +129,14 @@ async function joinWaitlist(email){
     });
     const data=await res.json();
     if(res.ok){
-      posthog.capture('button_clicked',{email});
+      posthog.capture('button_clicked');
     }else{
-      posthog.capture('button_clicked_failed',{email,error:data.message});
+      posthog.capture('button_clicked_failed',{error:data.message});
     }
     showToast(data.message||(res.ok?"You're on the list!":'Something went wrong'));
     return res.ok;
   }catch(e){
-    posthog.capture('button_clicked_failed',{email});
+    posthog.capture('button_clicked_failed');
     showToast('Could not connect — try again later');
     return false;
   }
